@@ -117,10 +117,51 @@
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: auto;
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(20px);
+    opacity: 0.8;
+  }
+
+  body::before {
+    top: -8rem;
+    right: -6rem;
+    width: 24rem;
+    height: 24rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, oklch(0.72 0.12 180 / 0.38), transparent 68%);
+  }
+
+  body::after {
+    bottom: -10rem;
+    left: -8rem;
+    width: 28rem;
+    height: 28rem;
+    border-radius: 9999px;
+    background: radial-gradient(circle, oklch(0.78 0.15 72 / 0.34), transparent 68%);
+  }
+
   body {
     @apply bg-background text-foreground;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at top left, oklch(0.97 0.02 186 / 0.9), transparent 24%),
+      radial-gradient(circle at 85% 8%, oklch(0.95 0.03 65 / 0.65), transparent 26%),
+      linear-gradient(180deg, oklch(1 0 0) 0%, oklch(0.99 0.01 210) 100%);
+    background-attachment: fixed;
   }
 }

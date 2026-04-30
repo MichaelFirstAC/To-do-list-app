@@ -8,9 +8,9 @@ import { getAvatarUrl } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
+import { AuthShell } from "@/components/auth-shell";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -43,121 +43,118 @@ export default function RegisterPage() {
     try {
       setLoading(true);
 
-      const image = getAvatarUrl(name);
+      await toast.promise(
+        (async () => {
+          const image = getAvatarUrl(name);
 
-      const { data, error } = await authClient.signUp.email({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        image,
-        callbackURL: "/dashboard",
-      });
+          const { data, error } = await authClient.signUp.email({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+            image,
+            callbackURL: "/dashboard",
+          });
 
-      if (error) {
-        toast.error(error.message ?? "Registration failed.");
-        return;
-      }
+          if (error) {
+            throw new Error(error.message ?? "Registration failed.");
+          }
 
-      if (data) {
-        toast.success("Account created successfully. Welcome!");
-        router.push("/dashboard");
-        router.refresh();
-      }
+          if (!data) {
+            throw new Error("Registration failed.");
+          }
+
+          router.push("/dashboard");
+          router.refresh();
+        })(),
+        {
+          loading: "Creating your account...",
+          success: "Account created successfully. Welcome!",
+          error: (err) => (err instanceof Error ? err.message : "Something went wrong. Please try again."),
+        }
+      );
     } catch (err: unknown) {
       console.error(err);
-      toast.error("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-background via-background to-muted/30 px-4 py-10">
-      <Card className="w-full max-w-md border-0 shadow-xl shadow-primary/5 sm:border">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-semibold tracking-tight">Create an account</CardTitle>
-          <CardDescription>Enter your details to get started with your to-do list.</CardDescription>
-        </CardHeader>
+    <AuthShell
+      eyebrow="Create your workspace"
+      title="Create an account"
+      description="Enter your details to get started with your to-do list."
+      footerLabel="Already have a login?"
+      footerHref="/login"
+      footerLinkLabel="Sign in"
+      footerActionLabel="Open sign in"
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Name</Label>
+          <Input
+            id="name"
+            type="text"
+            placeholder="e.g. John Doe"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            disabled={loading}
+            autoComplete="name"
+          />
+        </div>
 
-        <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="e.g. John Doe"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={loading}
-                autoComplete="name"
-                className="h-10"
-              />
-            </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+            autoComplete="email"
+          />
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-                autoComplete="email"
-                className="h-10"
-              />
-            </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <Input
+            id="password"
+            type="password"
+            placeholder="At least 8 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={loading}
+            autoComplete="new-password"
+          />
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="At least 8 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-                autoComplete="new-password"
-                className="h-10"
-              />
-            </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">Confirm password</Label>
+          <Input
+            id="confirmPassword"
+            type="password"
+            placeholder="Repeat your password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            disabled={loading}
+            autoComplete="new-password"
+          />
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Repeat your password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled={loading}
-                autoComplete="new-password"
-                className="h-10"
-              />
-            </div>
+        <Separator className="my-5" />
 
-            <Separator className="my-4" />
+        <Button type="submit" className="w-full font-medium" disabled={loading}>
+          {loading ? "Creating account…" : "Create account"}
+        </Button>
+      </form>
 
-            <Button
-              type="submit"
-              className="w-full h-10 font-medium"
-              disabled={loading}
-            >
-              {loading ? "Creating account…" : "Create account"}
-            </Button>
-          </CardContent>
-
-          <CardFooter className="flex flex-col gap-4 mt-4">
-            <p className="text-center text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
-                Sign in
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
-    </div>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
